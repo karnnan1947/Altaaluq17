@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Targets Al Taaluq confirmed in the data mapping document. noupdate: management can change them. -->
+<odoo noupdate="1">
+    <record id="kpi_collections" model="nn.executive.kpi">
+        <field name="sequence">10</field><field name="name">Collection rate</field><field name="code">collections</field><field name="screen">05</field>
+        <field name="definition">Rent collected against rent that fell due in the period. An advance counts in the month it falls due; a partial payment counts by the amount paid.</field>
+        <field name="formula">Collected on invoices due in the period / amount due in the period x 100</field>
+        <field name="source">Accounting: customer invoices and payments</field>
+        <field name="unit">pct</field><field name="direction">high</field><field name="target">95</field><field name="amber">95</field><field name="red">90</field>
+    </record>
+    <record id="kpi_operating" model="nn.executive.kpi">
+        <field name="sequence">20</field><field name="name">Operating result</field><field name="code">operating</field><field name="screen">01</field>
+        <field name="definition">Revenue less costs, excluding depreciation, finance cost, owner payouts and drawings and inter-company transfers. Compared with the monthly budget.</field>
+        <field name="formula">Income accounts - expense accounts (excluded accounts left out)</field>
+        <field name="source">Accounting: journal items</field>
+        <field name="unit">qar</field><field name="direction">high</field>
+    </record>
+    <record id="kpi_occupancy" model="nn.executive.kpi">
+        <field name="sequence">30</field><field name="name">Occupancy</field><field name="code">occupancy</field><field name="screen">06</field>
+        <field name="definition">Occupied units against rentable units. Allocated (company-reserved) units are excluded.</field>
+        <field name="formula">Occupied / (occupied + vacant) x 100</field>
+        <field name="source">PMS: units; history in Monthly Occupancy</field>
+        <field name="unit">pct</field><field name="direction">high</field><field name="target">95</field><field name="amber">95</field><field name="red">90</field>
+    </record>
+    <record id="kpi_urgent_sla" model="nn.executive.kpi">
+        <field name="sequence">40</field><field name="name">Urgent maintenance past SLA</field><field name="code">maint</field><field name="screen">07</field>
+        <field name="definition">Urgent requests not fixed within 24 hours. Normal requests: response 24 hours, resolution 72 hours.</field>
+        <field name="formula">Open urgent requests past the resolution deadline</field>
+        <field name="source">Maintenance requests</field>
+        <field name="unit">count</field><field name="direction">low</field><field name="target">0</field><field name="amber">1</field><field name="red">3</field>
+    </record>
+    <record id="kpi_delayed_milestones" model="nn.executive.kpi">
+        <field name="sequence">50</field><field name="name">Delayed project milestones</field><field name="code">milestones</field><field name="screen">08</field>
+        <field name="definition">Milestones past their planned date. Material delay: over 14 days or over 10% above budget.</field>
+        <field name="formula">Milestones not reached with deadline before today</field>
+        <field name="source">Project: milestones</field>
+        <field name="unit">count</field><field name="direction">low</field><field name="target">0</field><field name="amber">1</field><field name="red">3</field>
+    </record>
+    <record id="kpi_critical_risks" model="nn.executive.kpi">
+        <field name="sequence">60</field><field name="name">Critical risks open over 7 days</field><field name="code">critical</field><field name="screen">02</field>
+        <field name="definition">Critical exceptions (legal or safety, loss above QAR 50,000, expired licence) open for more than 7 days.</field>
+        <field name="formula">Open critical exceptions older than 7 days</field>
+        <field name="source">Exception register</field>
+        <field name="unit">count</field><field name="direction">low</field><field name="target">0</field><field name="amber">1</field><field name="red">1</field>
+    </record>
+</odoo>

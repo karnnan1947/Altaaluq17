@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_real_estate_sub_property_form_exd" model="ir.ui.view">
+        <field name="name">real.estate.subproperty.form.executive.dashboard</field>
+        <field name="model">real.estate.subproperty</field>
+        <field name="inherit_id" ref="nn_property_management.view_real_estate_sub_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_occupied']" position="after">
+                <field name="vacant_since" invisible="is_occupied != 'vacant'"/>
+                <field name="turnover_status" invisible="is_occupied != 'vacant'"/>
+                <field name="ready_date" invisible="turnover_status != 'ready'"/>
+                <field name="turnover_category" invisible="is_occupied != 'vacant'"/>
+                <field name="turnover_target_days" invisible="is_occupied != 'vacant'"/>
+                <field name="turnover_days" invisible="not turnover_status"/>
+                <field name="turnover_overdue" invisible="turnover_status != 'under_turnover'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_real_estate_subproperty_tenant_tree_exd" model="ir.ui.view">
+        <field name="name">real.estate.subproperty.tree.executive.dashboard</field>
+        <field name="model">real.estate.subproperty</field>
+        <field name="inherit_id" ref="nn_property_management.view_real_estate_subproperty_tenant_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="/tree" position="inside">
+                <field name="vacant_since" optional="hide"/>
+                <field name="turnover_status" optional="hide"/>
+                <field name="turnover_days" optional="hide"/>
+                <field name="ready_date" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_real_estate_subproperty_search_exd" model="ir.ui.view">
+        <field name="name">real.estate.subproperty.search.executive.dashboard</field>
+        <field name="model">real.estate.subproperty</field>
+        <field name="inherit_id" ref="nn_property_management.view_real_estate_subproperty_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='group_by_company']/.." position="before">
+                <separator/>
+                <filter string="Under Turnover" name="under_turnover" domain="[('turnover_status', '=', 'under_turnover')]"/>
+                <filter string="Ready to Rent" name="ready_to_rent" domain="[('turnover_status', '=', 'ready')]"/>
+                <filter string="Turnover Past Target" name="turnover_overdue" domain="[('turnover_overdue', '=', True)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_by_is_occupied']" position="after">
+                <filter string="Turnover Status" name="group_by_turnover_status" context="{'group_by': 'turnover_status'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

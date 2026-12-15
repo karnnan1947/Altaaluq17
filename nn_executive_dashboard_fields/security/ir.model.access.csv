@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nn_occupancy_snapshot_user,nn.occupancy.snapshot user,model_nn_occupancy_snapshot,nn_property_management.group_property_app,1,0,0,0
+access_nn_occupancy_snapshot_config,nn.occupancy.snapshot config,model_nn_occupancy_snapshot,nn_property_management.group_property_config_app,1,1,1,1
+access_nn_executive_kpi_user,nn.executive.kpi user,model_nn_executive_kpi,base.group_user,1,0,0,0
+access_nn_executive_kpi_config,nn.executive.kpi config,model_nn_executive_kpi,nn_property_management.group_property_config_app,1,1,1,1
+access_nn_executive_kpi_target_user,nn.executive.kpi.target user,model_nn_executive_kpi_target,base.group_user,1,0,0,0
+access_nn_executive_kpi_target_config,nn.executive.kpi.target config,model_nn_executive_kpi_target,nn_property_management.group_property_config_app,1,1,1,1

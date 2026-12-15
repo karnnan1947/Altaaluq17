@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Project: budget and delay cause -->
+    <record id="edit_project_exd" model="ir.ui.view">
+        <field name="name">project.project.form.executive.dashboard</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_start']" position="after">
+                <field name="currency_id" invisible="1"/>
+                <field name="project_budget"/>
+                <field name="delay_cause"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Contractor contract: responsible person -->
+    <record id="view_payment_certificate_form_exd" model="ir.ui.view">
+        <field name="name">payment.certificate.form.executive.dashboard</field>
+        <field name="model">payment.certificate</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_payment_certificate_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="after">
+                <field name="responsible_user_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_payment_certificate_tree_exd" model="ir.ui.view">
+        <field name="name">payment.certificate.tree.executive.dashboard</field>
+        <field name="model">payment.certificate</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_payment_certificate_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="after">
+                <field name="responsible_user_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

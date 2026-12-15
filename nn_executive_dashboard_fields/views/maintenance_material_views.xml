@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_nn_maintenance_material_form_exd" model="ir.ui.view">
+        <field name="name">nn.maintenance.material.form.executive.dashboard</field>
+        <field name="model">nn.maintenance.material</field>
+        <field name="inherit_id" ref="nn_maintenance_work.aview_nn_maintenance_material_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='requester_name']" position="after">
+                <field name="project_id" readonly="state not in ('draft', 'wfa')"
+                       options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

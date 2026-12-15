@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_claim_request_form_exd" model="ir.ui.view">
+        <field name="name">claim.request.form.executive.dashboard</field>
+        <field name="model">claim.request</field>
+        <field name="inherit_id" ref="nn_maintenance_work.view_claim_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[.//field[@name='customer_feedback']]" position="after">
+                <page string="SLA &amp; Verification" name="sla_verification">
+                    <group>
+                        <group string="SLA">
+                            <field name="sla_response_deadline"/>
+                            <field name="sla_resolution_deadline"/>
+                            <field name="sla_overdue"/>
+                        </group>
+                        <group string="Blocker">
+                            <field name="blocker_reason" readonly="state == 'done'"/>
+                            <field name="blocker_owner_id" readonly="state == 'done'"
+                                   invisible="not blocker_reason"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Verification">
+                            <field name="tenant_confirmed"/>
+                            <field name="tenant_confirmation_date" invisible="not tenant_confirmed"/>
+                            <field name="supervisor_checked" invisible="priority != '1'"/>
+                            <field name="is_reopened"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_claim_request_tree_nn_exd" model="ir.ui.view">
+        <field name="name">claim.request.tree.executive.dashboard</field>
+        <field name="model">claim.request</field>
+        <field name="inherit_id" ref="nn_maintenance_work.view_claim_request_tree_nn"/>
+        <field name="arch" type="xml">
+            <xpath expr="/tree" position="inside">
+                <field name="sla_resolution_deadline" optional="hide"/>
+                <field name="blocker_reason" optional="hide"/>
+                <field name="tenant_confirmed" optional="hide"/>
+                <field name="is_reopened" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="claim_request_search_exd" model="ir.ui.view">
+        <field name="name">claim.request.search.executive.dashboard</field>
+        <field name="model">claim.request</field>
+        <field name="inherit_id" ref="nn_maintenance_work.claim_request_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="/search" position="inside">
+                <separator/>
+                <filter string="Past SLA" name="sla_overdue" domain="[('sla_overdue', '=', True)]"/>
+                <filter string="Blocked" name="blocked" domain="[('blocker_reason', '!=', False), ('state', '!=', 'done')]"/>
+                <filter string="Reopened" name="reopened" domain="[('is_reopened', '=', True)]"/>
+                <filter string="Not Confirmed by Tenant" name="not_tenant_confirmed"
+                        domain="[('state', '=', 'done'), ('tenant_confirmed', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Blocker Reason" name="group_by_blocker_reason" context="{'group_by': 'blocker_reason'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

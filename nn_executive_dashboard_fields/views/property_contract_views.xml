@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_property_contract_form_exd" model="ir.ui.view">
+        <field name="name">property.contract.form.executive.dashboard</field>
+        <field name="model">property.contract</field>
+        <field name="inherit_id" ref="nn_property_management.view_property_contract_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='contract_date_to']" position="after">
+                <field name="renewal_status" invisible="state not in ('approved', 'renew')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_property_contract_tree_exd" model="ir.ui.view">
+        <field name="name">property.contract.tree.executive.dashboard</field>
+        <field name="model">property.contract</field>
+        <field name="inherit_id" ref="nn_property_management.view_property_contract_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='contract_date_to']" position="after">
+                <field name="renewal_status" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

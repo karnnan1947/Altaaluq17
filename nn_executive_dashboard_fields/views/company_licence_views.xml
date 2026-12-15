@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Commercial Registration -->
+    <record id="view_nn_commercial_registration_form_exd" model="ir.ui.view">
+        <field name="name">nn.commercial.registration.form.executive.dashboard</field>
+        <field name="model">nn.commercial.registration</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_commercial_registration_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expiry_date']" position="after">
+                <field name="responsible_user_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_nn_commercial_registration_tree_exd" model="ir.ui.view">
+        <field name="name">nn.commercial.registration.tree.executive.dashboard</field>
+        <field name="model">nn.commercial.registration</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_commercial_registration_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="/tree" position="inside">
+                <field name="responsible_user_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Commercial Permit -->
+    <record id="view_nn_commercial_permit_form_exd" model="ir.ui.view">
+        <field name="name">nn.commercial.permit.form.executive.dashboard</field>
+        <field name="model">nn.commercial.permit</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_commercial_permit_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_expiry']" position="after">
+                <field name="responsible_user_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_nn_commercial_permit_tree_exd" model="ir.ui.view">
+        <field name="name">nn.commercial.permit.tree.executive.dashboard</field>
+        <field name="model">nn.commercial.permit</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_commercial_permit_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="/tree" position="inside">
+                <field name="responsible_user_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Establishment Card -->
+    <record id="view_nn_establishment_card_form_exd" model="ir.ui.view">
+        <field name="name">nn.establishment.card.form.executive.dashboard</field>
+        <field name="model">nn.establishment.card</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_establishment_card_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_expiry']" position="after">
+                <field name="responsible_user_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_nn_establishment_card_tree_exd" model="ir.ui.view">
+        <field name="name">nn.establishment.card.tree.executive.dashboard</field>
+        <field name="model">nn.establishment.card</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_establishment_card_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="/tree" position="inside">
+                <field name="responsible_user_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Company Docs and Letters (same model) -->
+    <record id="view_nn_company_docs_form_exd" model="ir.ui.view">
+        <field name="name">nn.company.docs.form.executive.dashboard</field>
+        <field name="model">nn.company.docs</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_company_docs_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_to']" position="after">
+                <field name="responsible_user_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_nn_company_docs_tree_exd" model="ir.ui.view">
+        <field name="name">nn.company.docs.tree.executive.dashboard</field>
+        <field name="model">nn.company.docs</field>
+        <field name="inherit_id" ref="nn_thirdparty_contract.view_nn_company_docs_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="/tree" position="inside">
+                <field name="responsible_user_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

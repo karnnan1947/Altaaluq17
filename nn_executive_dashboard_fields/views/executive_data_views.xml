@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_occupancy_snapshot_tree" model="ir.ui.view">
+        <field name="name">nn.occupancy.snapshot.tree</field>
+        <field name="model">nn.occupancy.snapshot</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0">
+                <field name="month"/>
+                <field name="company_id"/>
+                <field name="occupied" sum="Occupied"/>
+                <field name="vacant" sum="Vacant"/>
+                <field name="allocated" sum="Allocated"/>
+                <field name="rentable" sum="Rentable"/>
+                <field name="occupancy_rate"/>
+                <field name="taken_on"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_occupancy_snapshot_search" model="ir.ui.view">
+        <field name="name">nn.occupancy.snapshot.search</field>
+        <field name="model">nn.occupancy.snapshot</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_month" string="Month" context="{'group_by': 'month:month'}"/>
+                    <filter name="by_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_occupancy_snapshot" model="ir.actions.act_window">
+        <field name="name">Monthly Occupancy</field>
+        <field name="res_model">nn.occupancy.snapshot</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="view_executive_kpi_tree" model="ir.ui.view">
+        <field name="name">nn.executive.kpi.tree</field>
+        <field name="model">nn.executive.kpi</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="screen"/>
+                <field name="owner_id"/>
+                <field name="unit"/>
+                <field name="direction"/>
+                <field name="target"/>
+                <field name="amber"/>
+                <field name="red"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_executive_kpi_form" model="ir.ui.view">
+        <field name="name">nn.executive.kpi.form</field>
+        <field name="model">nn.executive.kpi</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="KPI name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="screen"/>
+                            <field name="owner_id"/>
+                            <field name="source"/>
+                        </group>
+                        <group>
+                            <field name="unit"/>
+                            <field name="direction"/>
+                            <field name="target"/>
+                            <field name="amber"/>
+                            <field name="red"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Definition"><field name="definition" nolabel="1" colspan="2"/></group>
+                    <group string="Formula"><field name="formula" nolabel="1" colspan="2"/></group>
+                    <notebook>
+                        <page string="Monthly Targets">
+                            <field name="target_line_ids">
+                                <tree editable="bottom">
+                                    <field name="month"/>
+                                    <field name="company_id"/>
+                                    <field name="target"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_executive_kpi" model="ir.actions.act_window">
+        <field name="name">Executive KPIs</field>
+        <field name="res_model">nn.executive.kpi</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_executive_dashboard_data" name="Executive Dashboard"
+              parent="nn_property_management.menu_pdc_invoice_cheque" sequence="90"
+              groups="nn_property_management.group_property_config_app"/>
+    <menuitem id="menu_executive_kpi" name="KPI Targets" parent="menu_executive_dashboard_data"
+              action="action_executive_kpi" sequence="10"/>
+    <menuitem id="menu_occupancy_snapshot" name="Monthly Occupancy" parent="menu_executive_dashboard_data"
+              action="action_occupancy_snapshot" sequence="20"/>
+</odoo>
