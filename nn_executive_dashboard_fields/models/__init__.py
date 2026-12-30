@@ -11,3 +11,4 @@ from . import hr_employee
 from . import maintenance_material
 from . import occupancy_snapshot
 from . import kpi_target
+from . import executive_registers

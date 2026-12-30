@@ -1,0 +1,589 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== Exceptions ===================== -->
+    <record id="view_executive_exception_tree" model="ir.ui.view">
+        <field name="name">nn.executive.exception.tree</field>
+        <field name="model">nn.executive.exception</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_overdue" decoration-muted="stage == 'closed'">
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="department"/>
+                <field name="severity" widget="badge" decoration-danger="severity == 'critical'"
+                       decoration-warning="severity == 'high'" decoration-info="severity == 'medium'"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date"/>
+                <field name="next_action" optional="show"/>
+                <field name="escalated" optional="show"/>
+                <field name="stage" widget="badge" decoration-success="stage == 'closed'" decoration-danger="stage == 'blocked'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="is_demo" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_executive_exception_form" model="ir.ui.view">
+        <field name="name">nn.executive.exception.form</field>
+        <field name="model">nn.executive.exception</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="stage" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_decisions" type="object" class="oe_stat_button" icon="fa-gavel">
+                            <field name="decision_count" widget="statinfo" string="Decisions"/>
+                        </button>
+                        <button name="action_open_source" type="object" class="oe_stat_button" icon="fa-external-link"
+                                string="Source Record" invisible="not source_ref"/>
+                    </div>
+                    <widget name="web_ribbon" title="Demo" bg_color="text-bg-warning" invisible="not is_demo"/>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue or is_demo"/>
+                    <div class="oe_title">
+                        <label for="title"/>
+                        <h1><field name="title" placeholder="e.g. Commercial permit expired"/></h1>
+                        <field name="name" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Case">
+                            <field name="department"/>
+                            <field name="severity"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="source_ref"/>
+                            <field name="amount" invisible="department != 'finance'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="rule" invisible="not rule"/>
+                        </group>
+                        <group string="Follow-up">
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="original_due_date"/>
+                            <field name="revised_due_date"/>
+                            <field name="due_date" readonly="1"/>
+                            <field name="next_action"/>
+                            <field name="escalated"/>
+                            <field name="escalated_on" invisible="not escalated"/>
+                            <field name="blocker_owner_id" invisible="stage != 'blocked'"/>
+                            <field name="closed_on" invisible="stage != 'closed'"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Impact &amp; Reason" name="impact">
+                            <group>
+                                <field name="impact" placeholder="What happens if this is not solved"/>
+                                <field name="reason" placeholder="Why it happened / why it is late or blocked"/>
+                            </group>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="is_demo"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_executive_exception_search" model="ir.ui.view">
+        <field name="name">nn.executive.exception.search</field>
+        <field name="model">nn.executive.exception</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="name"/>
+                <field name="responsible_id"/>
+                <filter string="Open" name="open" domain="[('stage', '!=', 'closed')]"/>
+                <filter string="Critical" name="critical" domain="[('severity', '=', 'critical')]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter string="Escalated" name="escalated" domain="[('escalated', '=', True)]"/>
+                <filter string="Blocked" name="blocked" domain="[('stage', '=', 'blocked')]"/>
+                <separator/>
+                <filter string="My Exceptions" name="mine" domain="[('responsible_id', '=', uid)]"/>
+                <filter string="Demo Records" name="demo" domain="[('is_demo', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="by_department" context="{'group_by': 'department'}"/>
+                    <filter string="Severity" name="by_severity" context="{'group_by': 'severity'}"/>
+                    <filter string="Stage" name="by_stage" context="{'group_by': 'stage'}"/>
+                    <filter string="Responsible" name="by_responsible" context="{'group_by': 'responsible_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_executive_exception" model="ir.actions.act_window">
+        <field name="name">Exceptions</field>
+        <field name="res_model">nn.executive.exception</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record an exception</p>
+            <p>An exception is a problem that needs management follow-up: an expired licence, a late repair,
+               a lease ending with no decision. Each one has a severity, a responsible person and a due date.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Decision Log ===================== -->
+    <record id="view_executive_decision_tree" model="ir.ui.view">
+        <field name="name">nn.executive.decision.tree</field>
+        <field name="model">nn.executive.decision</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_overdue" decoration-muted="status in ('rejected', 'verified')">
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="decision_type"/>
+                <field name="decision_maker_id" widget="many2one_avatar_user"/>
+                <field name="request_date" optional="hide"/>
+                <field name="deadline"/>
+                <field name="decision_date" optional="show"/>
+                <field name="implementation_owner_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="progress" widget="progressbar" optional="show"/>
+                <field name="status" widget="badge" decoration-warning="status == 'awaiting'"
+                       decoration-info="status == 'approved'" decoration-success="status in ('implemented', 'verified')"
+                       decoration-danger="status == 'rejected'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="is_demo" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_executive_decision_form" model="ir.ui.view">
+        <field name="name">nn.executive.decision.form</field>
+        <field name="model">nn.executive.decision</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="status != 'awaiting'"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="status != 'awaiting'"/>
+                    <button name="action_implemented" string="Mark Implemented" type="object" class="btn-primary" invisible="status != 'approved'"/>
+                    <button name="action_verify" string="Verify" type="object" class="btn-primary" invisible="status != 'implemented'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="awaiting,approved,implemented,verified"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Demo" bg_color="text-bg-warning" invisible="not is_demo"/>
+                    <div class="oe_title">
+                        <label for="title"/>
+                        <h1><field name="title" placeholder="e.g. Approve rent discount for unit AB04 52"/></h1>
+                        <field name="name" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Request">
+                            <field name="decision_type"/>
+                            <field name="exception_id"/>
+                            <field name="decision_maker_id" widget="many2one_avatar_user"/>
+                            <field name="request_date"/>
+                            <field name="deadline"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                        <group string="Decision &amp; Implementation">
+                            <field name="decision_date"/>
+                            <field name="cycle_days" invisible="not decision_date"/>
+                            <field name="implementation_owner_id" widget="many2one_avatar_user"/>
+                            <field name="progress" widget="progressbar" options="{'editable': true}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Options &amp; Decision" name="decision">
+                            <group>
+                                <field name="options" placeholder="A) ...  B) ...  C) ..."/>
+                                <field name="decision" placeholder="What was decided and why"/>
+                            </group>
+                        </page>
+                        <page string="Verification" name="verification">
+                            <group>
+                                <group>
+                                    <field name="evidence"/>
+                                    <field name="verified_by_id"/>
+                                    <field name="verified_on"/>
+                                    <field name="verified"/>
+                                </group>
+                                <group>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                    <field name="is_demo"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_executive_decision_search" model="ir.ui.view">
+        <field name="name">nn.executive.decision.search</field>
+        <field name="model">nn.executive.decision</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="name"/>
+                <field name="decision_maker_id"/>
+                <field name="implementation_owner_id"/>
+                <filter string="Awaiting Decision" name="awaiting" domain="[('status', '=', 'awaiting')]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter string="To Implement" name="to_implement" domain="[('status', '=', 'approved')]"/>
+                <filter string="Verified" name="verified" domain="[('status', '=', 'verified')]"/>
+                <separator/>
+                <filter string="Demo Records" name="demo" domain="[('is_demo', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="by_type" context="{'group_by': 'decision_type'}"/>
+                    <filter string="Decision Maker" name="by_maker" context="{'group_by': 'decision_maker_id'}"/>
+                    <filter string="Status" name="by_status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_executive_decision" model="ir.actions.act_window">
+        <field name="name">Decision Log</field>
+        <field name="res_model">nn.executive.decision</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Log a decision</p>
+            <p>Decisions taken on WhatsApp, e-mail or in meetings are entered here, with who decides,
+               the deadline, who implements it and the proof that it was done.</p>
+        </field>
+    </record>
+
+    <!-- ===================== CAPA ===================== -->
+    <record id="view_executive_capa_tree" model="ir.ui.view">
+        <field name="name">nn.executive.capa.tree</field>
+        <field name="model">nn.executive.capa</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_overdue" decoration-muted="status == 'closed'">
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="subproperty_id" optional="show"/>
+                <field name="team_id" optional="show"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="deadline"/>
+                <field name="status" widget="badge" decoration-success="status == 'closed'" decoration-info="status == 'in_progress'"/>
+                <field name="effectiveness_result" optional="show" widget="badge"
+                       decoration-success="effectiveness_result == 'effective'" decoration-danger="effectiveness_result == 'not_effective'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="is_demo" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_executive_capa_form" model="ir.ui.view">
+        <field name="name">nn.executive.capa.form</field>
+        <field name="model">nn.executive.capa</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="status" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Demo" bg_color="text-bg-warning" invisible="not is_demo"/>
+                    <div class="oe_title">
+                        <label for="title"/>
+                        <h1><field name="title" placeholder="e.g. AC units failing repeatedly"/></h1>
+                        <field name="name" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Problem">
+                            <field name="subproperty_id"/>
+                            <field name="claim_type_id"/>
+                            <field name="team_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Follow-up">
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="deadline"/>
+                            <field name="closed_on" invisible="status != 'closed'"/>
+                            <field name="effectiveness_check_date" invisible="not closed_on"/>
+                            <field name="effectiveness_result" invisible="status != 'closed'"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Root Cause &amp; Actions" name="actions">
+                            <group>
+                                <field name="root_cause" placeholder="Why does the problem keep coming back?"/>
+                                <field name="corrective_action" placeholder="The fix for this case"/>
+                                <field name="preventive_action" placeholder="What stops it from coming back"/>
+                                <field name="evidence"/>
+                            </group>
+                        </page>
+                        <page string="Repeat Requests" name="claims">
+                            <field name="claim_ids"/>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="is_demo"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_executive_capa_search" model="ir.ui.view">
+        <field name="name">nn.executive.capa.search</field>
+        <field name="model">nn.executive.capa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="name"/>
+                <field name="subproperty_id"/>
+                <field name="responsible_id"/>
+                <filter string="Open" name="open" domain="[('status', '!=', 'closed')]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter string="Effective" name="effective" domain="[('effectiveness_result', '=', 'effective')]"/>
+                <filter string="Not Effective" name="not_effective" domain="[('effectiveness_result', '=', 'not_effective')]"/>
+                <separator/>
+                <filter string="Demo Records" name="demo" domain="[('is_demo', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="by_status" context="{'group_by': 'status'}"/>
+                    <filter string="Maintenance Team" name="by_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Claim Type" name="by_claim_type" context="{'group_by': 'claim_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_executive_capa" model="ir.actions.act_window">
+        <field name="name">CAPA</field>
+        <field name="res_model">nn.executive.capa</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Open a CAPA</p>
+            <p>CAPA = Corrective and Preventive Action. Open one when the same fault keeps coming back:
+               find the root cause, fix it, stop it coming back and check after 90 days that it worked.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Admin Cases ===================== -->
+    <record id="view_executive_admin_case_tree" model="ir.ui.view">
+        <field name="name">nn.executive.admin.case.tree</field>
+        <field name="model">nn.executive.admin.case</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_overdue" decoration-muted="status in ('done', 'cancelled')">
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="category"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="deadline"/>
+                <field name="status" widget="badge" decoration-success="status == 'done'" decoration-info="status == 'in_progress'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="is_demo" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_executive_admin_case_form" model="ir.ui.view">
+        <field name="name">nn.executive.admin.case.form</field>
+        <field name="model">nn.executive.admin.case</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="status" widget="statusbar" options="{'clickable': '1'}" statusbar_visible="open,in_progress,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Demo" bg_color="text-bg-warning" invisible="not is_demo"/>
+                    <div class="oe_title">
+                        <label for="subject"/>
+                        <h1><field name="subject" placeholder="e.g. Reply to municipality letter"/></h1>
+                        <field name="name" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category"/>
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="deadline"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="is_demo"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Details"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_executive_admin_case_search" model="ir.ui.view">
+        <field name="name">nn.executive.admin.case.search</field>
+        <field name="model">nn.executive.admin.case</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="subject"/>
+                <field name="name"/>
+                <field name="responsible_id"/>
+                <filter string="Open" name="open" domain="[('status', 'in', ('open', 'in_progress'))]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <separator/>
+                <filter string="Demo Records" name="demo" domain="[('is_demo', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Category" name="by_category" context="{'group_by': 'category'}"/>
+                    <filter string="Responsible" name="by_responsible" context="{'group_by': 'responsible_id'}"/>
+                    <filter string="Status" name="by_status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_executive_admin_case" model="ir.actions.act_window">
+        <field name="name">Admin Cases</field>
+        <field name="res_model">nn.executive.admin.case</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add an admin case</p>
+            <p>Admin work that has an owner and a deadline: letters, licences, insurance, government follow-ups.</p>
+        </field>
+    </record>
+
+    <!-- ===================== PRO Transactions ===================== -->
+    <record id="view_executive_pro_transaction_tree" model="ir.ui.view">
+        <field name="name">nn.executive.pro.transaction.tree</field>
+        <field name="model">nn.executive.pro.transaction</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_overdue" decoration-muted="stage in ('completed', 'rejected')">
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="name"/>
+                <field name="transaction_type"/>
+                <field name="entity"/>
+                <field name="employee_id" optional="show"/>
+                <field name="pro_id" widget="many2one_avatar_user"/>
+                <field name="request_date" optional="hide"/>
+                <field name="due_date"/>
+                <field name="age_days" optional="show"/>
+                <field name="stage" widget="badge" decoration-success="stage == 'completed'"
+                       decoration-danger="stage == 'rejected'" decoration-info="stage in ('submitted', 'under_process')"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="is_demo" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_executive_pro_transaction_form" model="ir.ui.view">
+        <field name="name">nn.executive.pro.transaction.form</field>
+        <field name="model">nn.executive.pro.transaction</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="stage" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Demo" bg_color="text-bg-warning" invisible="not is_demo"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Transaction">
+                            <field name="transaction_type"/>
+                            <field name="entity"/>
+                            <field name="employee_id"/>
+                            <field name="pro_id" widget="many2one_avatar_user"/>
+                            <field name="officer"/>
+                        </group>
+                        <group string="Dates">
+                            <field name="request_date"/>
+                            <field name="submitted_date"/>
+                            <field name="due_date"/>
+                            <field name="completed_date" invisible="stage != 'completed'"/>
+                            <field name="age_days"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" placeholder="Notes, documents still missing, reason for rejection"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="is_demo"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_executive_pro_transaction_search" model="ir.ui.view">
+        <field name="name">nn.executive.pro.transaction.search</field>
+        <field name="model">nn.executive.pro.transaction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="entity"/>
+                <field name="employee_id"/>
+                <field name="pro_id"/>
+                <filter string="Open" name="open" domain="[('stage', 'in', ('requested', 'submitted', 'under_process'))]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter string="Rejected" name="rejected" domain="[('stage', '=', 'rejected')]"/>
+                <separator/>
+                <filter string="Demo Records" name="demo" domain="[('is_demo', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="by_type" context="{'group_by': 'transaction_type'}"/>
+                    <filter string="Stage" name="by_stage" context="{'group_by': 'stage'}"/>
+                    <filter string="Entity" name="by_entity" context="{'group_by': 'entity'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_executive_pro_transaction" model="ir.actions.act_window">
+        <field name="name">PRO Transactions</field>
+        <field name="res_model">nn.executive.pro.transaction</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a PRO transaction</p>
+            <p>Government transactions handled by the PRO: visas, QID, CR renewal, Baladiya, Kahramaa,
+               civil defence. Move each one through Requested, Submitted, Under Process and Completed.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Demo data buttons ===================== -->
+    <record id="action_remove_executive_demo" model="ir.actions.server">
+        <field name="name">Remove Demo Data</field>
+        <field name="model_id" ref="model_nn_executive_exception"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_remove_demo_data()</field>
+    </record>
+    <record id="action_load_executive_demo" model="ir.actions.server">
+        <field name="name">Load Demo Data</field>
+        <field name="model_id" ref="model_nn_executive_exception"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_load_demo_data()</field>
+    </record>
+
+    <!-- ===================== Menus: Executive app ===================== -->
+    <menuitem id="menu_executive_root" name="Executive" sequence="5"
+              web_icon="nn_executive_dashboard_fields,static/description/icon.png"/>
+    <menuitem id="menu_executive_exception" name="Exceptions" parent="menu_executive_root"
+              action="action_executive_exception" sequence="10"/>
+    <menuitem id="menu_executive_decision" name="Decision Log" parent="menu_executive_root"
+              action="action_executive_decision" sequence="20"/>
+    <menuitem id="menu_executive_capa" name="CAPA" parent="menu_executive_root"
+              action="action_executive_capa" sequence="30"/>
+    <menuitem id="menu_executive_admin_case" name="Admin Cases" parent="menu_executive_root"
+              action="action_executive_admin_case" sequence="40"/>
+    <menuitem id="menu_executive_pro_transaction" name="PRO Transactions" parent="menu_executive_root"
+              action="action_executive_pro_transaction" sequence="50"/>
+    <menuitem id="menu_executive_config" name="Configuration" parent="menu_executive_root" sequence="90"
+              groups="nn_property_management.group_property_config_app"/>
+    <menuitem id="menu_executive_config_kpi" name="KPI Targets" parent="menu_executive_config"
+              action="action_executive_kpi" sequence="10"/>
+    <menuitem id="menu_executive_config_occupancy" name="Monthly Occupancy" parent="menu_executive_config"
+              action="action_occupancy_snapshot" sequence="20"/>
+    <menuitem id="menu_executive_remove_demo" name="Remove Demo Data" parent="menu_executive_config"
+              action="action_remove_executive_demo" sequence="80"/>
+    <menuitem id="menu_executive_load_demo" name="Load Demo Data" parent="menu_executive_config"
+              action="action_load_executive_demo" sequence="81"/>
+</odoo>

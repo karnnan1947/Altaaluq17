@@ -5,3 +5,13 @@ access_nn_executive_kpi_user,nn.executive.kpi user,model_nn_executive_kpi,base.g
 access_nn_executive_kpi_config,nn.executive.kpi config,model_nn_executive_kpi,nn_property_management.group_property_config_app,1,1,1,1
 access_nn_executive_kpi_target_user,nn.executive.kpi.target user,model_nn_executive_kpi_target,base.group_user,1,0,0,0
 access_nn_executive_kpi_target_config,nn.executive.kpi.target config,model_nn_executive_kpi_target,nn_property_management.group_property_config_app,1,1,1,1
+access_nn_executive_exception_user,nn.executive.exception user,model_nn_executive_exception,base.group_user,1,1,1,0
+access_nn_executive_exception_config,nn.executive.exception config,model_nn_executive_exception,nn_property_management.group_property_config_app,1,1,1,1
+access_nn_executive_decision_user,nn.executive.decision user,model_nn_executive_decision,base.group_user,1,1,1,0
+access_nn_executive_decision_config,nn.executive.decision config,model_nn_executive_decision,nn_property_management.group_property_config_app,1,1,1,1
+access_nn_executive_capa_user,nn.executive.capa user,model_nn_executive_capa,base.group_user,1,1,1,0
+access_nn_executive_capa_config,nn.executive.capa config,model_nn_executive_capa,nn_property_management.group_property_config_app,1,1,1,1
+access_nn_executive_admin_case_user,nn.executive.admin.case user,model_nn_executive_admin_case,base.group_user,1,1,1,0
+access_nn_executive_admin_case_config,nn.executive.admin.case config,model_nn_executive_admin_case,nn_property_management.group_property_config_app,1,1,1,1
+access_nn_executive_pro_transaction_user,nn.executive.pro.transaction user,model_nn_executive_pro_transaction,base.group_user,1,1,1,0
+access_nn_executive_pro_transaction_config,nn.executive.pro.transaction config,model_nn_executive_pro_transaction,nn_property_management.group_property_config_app,1,1,1,1

@@ -22,13 +22,19 @@ confirmed by Al Taaluq in "Executive Dashboard Data Mapping - Rev Option 1 - Al 
 * KPI dictionary with targets and colour bands (rule R-02), with optional monthly
   targets per company (e.g. the monthly operating budget). Seeded with the confirmed targets.
 
-The registers (Exception, Decision, CAPA, Admin case, PRO transaction) are separate work
-and are not part of this module.
+* Maintenance requests: the existing Maintenance Team (Team A / B) shown on the SLA tab, list and group-by.
+* Executive app with five registers: Exceptions, Decision Log, CAPA, Admin Cases and
+  PRO Transactions (form, list, search, chatter, reference numbers EXC-/DEC-/CAPA-/ADM-/PRO-).
+* Demo records for the five registers, created once on install / upgrade and marked
+  "Demo Record". Executive > Configuration > Remove Demo Data deletes them all.
+
+Not included yet: the scheduled job that creates exceptions automatically from the agreed
+rules (expired documents, late urgent repairs, leases ending, turnover past target).
     """,
 
     'author': "AGM",
     'category': 'Real Estate',
-    'version': '17.0.1.1.0',
+    'version': '17.0.1.2.0',
     'license': 'LGPL-3',
 
     'depends': [
@@ -51,6 +57,10 @@ and are not part of this module.
         'views/company_licence_views.xml',
         'views/project_views.xml',
         'views/maintenance_material_views.xml',
+        'security/executive_registers_rules.xml',
+        'data/executive_registers_data.xml',
+        'views/executive_registers_views.xml',
+        'data/executive_registers_demo.xml',
     ],
 
     'pre_init_hook': 'pre_init_hook',

@@ -21,6 +21,9 @@
                         </group>
                     </group>
                     <group>
+                        <group string="Team">
+                            <field name="team_id" options="{'no_create': True}"/>
+                        </group>
                         <group string="Verification">
                             <field name="tenant_confirmed"/>
                             <field name="tenant_confirmation_date" invisible="not tenant_confirmed"/>
@@ -39,6 +42,7 @@
         <field name="inherit_id" ref="nn_maintenance_work.view_claim_request_tree_nn"/>
         <field name="arch" type="xml">
             <xpath expr="/tree" position="inside">
+                <field name="team_id" optional="show"/>
                 <field name="sla_resolution_deadline" optional="hide"/>
                 <field name="blocker_reason" optional="hide"/>
                 <field name="tenant_confirmed" optional="hide"/>
@@ -57,10 +61,12 @@
                 <filter string="Past SLA" name="sla_overdue" domain="[('sla_overdue', '=', True)]"/>
                 <filter string="Blocked" name="blocked" domain="[('blocker_reason', '!=', False), ('state', '!=', 'done')]"/>
                 <filter string="Reopened" name="reopened" domain="[('is_reopened', '=', True)]"/>
+
                 <filter string="Not Confirmed by Tenant" name="not_tenant_confirmed"
                         domain="[('state', '=', 'done'), ('tenant_confirmed', '=', False)]"/>
                 <group expand="0" string="Group By">
                     <filter string="Blocker Reason" name="group_by_blocker_reason" context="{'group_by': 'blocker_reason'}"/>
+                    <filter string="Maintenance Team" name="group_by_team" context="{'group_by': 'team_id'}"/>
                 </group>
             </xpath>
         </field>

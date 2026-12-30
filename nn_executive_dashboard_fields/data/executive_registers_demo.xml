@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sample records for the five registers so the dashboard can be shown before real data exists.
+         Created once; Executive > Configuration > Remove Demo Data deletes them, and they are not
+         created again on the next upgrade. -->
+    <function model="nn.executive.exception" name="_load_demo_data"/>
+</odoo>
